@@ -3,13 +3,17 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "dev": "tsx src/server.ts",
-    "eval": "tsx tests/eval.ts",
-    "typecheck": "tsc --noEmit"
+    "compile": "tsc --noEmit false --outDir dist",
+    "dev": "npm run -s compile && node dist/src/server.js",
+    "eval": "npm run -s compile && node dist/tests/eval.js",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "tsx": "^4.23.16",
     "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
