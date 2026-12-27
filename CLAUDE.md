@@ -5,12 +5,15 @@ Every answer must quote the clause it relies on. If no clause supports an answer
 the app says it is unsure and hands over to a person.
 
 ## Stack
-- TypeScript everywhere (Next.js app router, Node 20+)
-- Claude API for answers; the policy text lives in `policy/`
-- Tests: `npm run eval` scores the app against `tests/golden.json`
+- TypeScript, Node 20+, no framework: `src/server.ts` serves `public/index.html` and `POST /api/ask`
+- Two answerers behind `src/answer.ts`:
+  - `src/baseline.ts`: offline keyword retrieval with insurance rules (exclusions and duties take precedence)
+  - `src/claude.ts`: Claude API, used only when `ANTHROPIC_API_KEY` is set (needs a Console key, not Pro)
+- Policy text: `policy/bike-policy-de.md` (FICTIONAL sample; clause heading format `### ID | type | title`)
+- Tests: `npm run eval` scores verdict AND clause against `tests/golden.json`
 
 ## Rules
-- Every answer returns: `answer`, `clause_quote`, `clause_id`, `confidence`.
+- Every answer returns: `verdict`, `clause_id`, `clause_quote`, `answer`.
 - Never answer without a clause quote. No clause = "not sure, a person will check".
 - Exclusions (Ausschlüsse) and customer duties (Obliegenheiten) matter most.
   When a question touches one, the answer must mention it.
@@ -20,6 +23,10 @@ the app says it is unsure and hands over to a person.
 - Keep changes small. One feature per commit.
 
 ## Commands
-- `npm run dev`  start the app
-- `npm run eval` run the 20-question test set
-- `npm run lint` lint
+- `npm run dev`       start the app on http://localhost:3000
+- `npm run eval`      run the 20-question test set
+- `npm run typecheck` TypeScript check
+
+## Known limits
+- q17 (injuries) fails in baseline mode: keyword matching can't see that the policy is silent on a topic.
+- Don't add glossary words just to pass a test case. That's overfitting to the test set.

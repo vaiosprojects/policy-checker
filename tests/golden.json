@@ -1,12 +1,25 @@
 {
-  "_note": "Fill in 20 real questions from the policy. At least 8 should be about exclusions or customer duties. Answers and clause_ids must come from the policy text, not from memory.",
+  "_note": "Expected answers come from policy/bike-policy-de.md (a fictional sample). Replace both with a real policy before relying on the score.",
   "cases": [
-    {
-      "id": "q01",
-      "question": "My bike was stolen from outside the station. It was not locked. Am I covered?",
-      "expected": "TODO from policy",
-      "clause_id": "TODO",
-      "type": "duty"
-    }
+    { "id": "q01", "type": "duty",      "question": "My bike was stolen at the train station. I had not locked it. Am I covered?", "verdict": "depends", "clause_id": "A4.1" },
+    { "id": "q02", "type": "cover",     "question": "My bike was stolen while it was locked to a bike rack. Am I covered?", "verdict": "covered", "clause_id": "A2.1" },
+    { "id": "q03", "type": "cover",     "question": "I fell and the frame broke. Is that covered?", "verdict": "covered", "clause_id": "A2.2" },
+    { "id": "q04", "type": "exclusion", "question": "My tires are worn out. Will you pay for new ones?", "verdict": "not_covered", "clause_id": "A3.1" },
+    { "id": "q05", "type": "exclusion", "question": "Someone took my removable lamp. Is the lamp covered?", "verdict": "not_covered", "clause_id": "A3.4" },
+    { "id": "q06", "type": "exclusion", "question": "I crashed while doing food delivery for work. Is it covered?", "verdict": "not_covered", "clause_id": "A3.5" },
+    { "id": "q07", "type": "exclusion", "question": "I crashed during a race. Is the damage covered?", "verdict": "not_covered", "clause_id": "A3.3" },
+    { "id": "q08", "type": "exclusion", "question": "Can I insure my S-Pedelec that goes 45 km/h?", "verdict": "not_covered", "clause_id": "A1.2" },
+    { "id": "q09", "type": "cover",     "question": "Rain got into the battery and it no longer works. Covered?", "verdict": "covered", "clause_id": "A2.4" },
+    { "id": "q10", "type": "duty",      "question": "How quickly do I need to tell the police about a theft?", "verdict": "depends", "clause_id": "A4.2" },
+    { "id": "q11", "type": "info",      "question": "How much is the deductible?", "verdict": "info", "clause_id": "A6" },
+    { "id": "q12", "type": "cover",     "question": "Am I covered on holiday in Italy?", "verdict": "covered", "clause_id": "A5" },
+    { "id": "q13", "type": "info",      "question": "Can I withdraw from the contract in the first two weeks?", "verdict": "info", "clause_id": "A8" },
+    { "id": "q14", "type": "cover",     "question": "Someone scratched and vandalised my bike. Covered?", "verdict": "covered", "clause_id": "A2.3" },
+    { "id": "q15", "type": "info",      "question": "My bike is 3 years old. What value do you pay out?", "verdict": "info", "clause_id": "A7" },
+    { "id": "q16", "type": "unsure",    "question": "Does this insurance cover my car?", "verdict": "unsure", "clause_id": null },
+    { "id": "q17", "type": "unsure",    "question": "Does it pay for my injuries after a crash?", "verdict": "unsure", "clause_id": null },
+    { "id": "q18", "type": "exclusion", "question": "My brake pads were damaged in a crash. Are they covered or is that wear?", "verdict": "covered", "clause_id": "A3.1" },
+    { "id": "q19", "type": "cover",     "question": "Someone broke into my locked cellar and stole my e-bike. Covered?", "verdict": "covered", "clause_id": "A2.1" },
+    { "id": "q20", "type": "duty",      "question": "I lost the receipt. Can I still claim?", "verdict": "depends", "clause_id": "A4.4" }
   ]
 }
