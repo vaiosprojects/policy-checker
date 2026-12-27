@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f package.json ] && npm run -s eval || true"
+          }
+        ]
+      }
+    ]
+  }
+}

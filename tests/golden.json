@@ -1,0 +1,12 @@
+{
+  "_note": "Fill in 20 real questions from the policy. At least 8 should be about exclusions or customer duties. Answers and clause_ids must come from the policy text, not from memory.",
+  "cases": [
+    {
+      "id": "q01",
+      "question": "My bike was stolen from outside the station. It was not locked. Am I covered?",
+      "expected": "TODO from policy",
+      "clause_id": "TODO",
+      "type": "duty"
+    }
+  ]
+}
