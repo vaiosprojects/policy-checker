@@ -1,0 +1,19 @@
+{
+  "name": "policy-checker",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "compile": "tsc --noEmit false --outDir dist",
+    "dev": "npm run -s compile && node dist/src/server.js",
+    "eval": "npm run -s compile && node dist/tests/eval.js",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
