@@ -1,0 +1,22 @@
+{
+  "_note": "Claims intake cases, all evaluated as if today were `today`. check_cases supply fields directly and score duty statuses. Omitted fields are unknown.",
+  "today": "2026-12-28",
+  "check_cases": [
+    { "id": "c01", "name": "theft, everything done in time", "fields": { "incident_type": "theft", "incident_date": "2026-12-24", "separate_lock": "yes", "fixed_object": "yes", "police_reported": "yes", "police_report_date": "2026-12-27", "items_list": "yes", "receipt": "yes" }, "status": { "A4.1": "met", "A4.2": "met", "A4.3": "open", "A4.4": "met" }, "deadline": { "A4.2": "2026-12-27", "A4.3": "2026-12-31" } },
+    { "id": "c02", "name": "police report one day late", "fields": { "incident_type": "theft", "incident_date": "2026-12-24", "police_reported": "yes", "police_report_date": "2026-12-28", "items_list": "yes" }, "status": { "A4.1": "unclear", "A4.2": "at_risk", "A4.3": "open", "A4.4": "unclear" } },
+    { "id": "c03", "name": "not reported, police deadline is today", "fields": { "incident_type": "theft", "incident_date": "2026-12-25", "separate_lock": "no", "police_reported": "no", "receipt": "no" }, "status": { "A4.1": "at_risk", "A4.2": "open", "A4.3": "open", "A4.4": "open" }, "deadline": { "A4.2": "2026-12-28" } },
+    { "id": "c04", "name": "not reported, police deadline was yesterday", "fields": { "incident_type": "theft", "incident_date": "2026-12-24", "police_reported": "no" }, "status": { "A4.2": "at_risk" } },
+    { "id": "c05", "name": "insurer deadline is today", "fields": { "incident_type": "accident", "incident_date": "2026-12-21" }, "status": { "A4.1": "not_applicable", "A4.2": "not_applicable", "A4.3": "open", "A4.4": "unclear" }, "deadline": { "A4.3": "2026-12-28" } },
+    { "id": "c06", "name": "insurer deadline was yesterday", "fields": { "incident_type": "accident", "incident_date": "2026-12-20" }, "status": { "A4.3": "at_risk" } },
+    { "id": "c07", "name": "locked, but not to a fixed object", "fields": { "incident_type": "theft", "separate_lock": "yes", "fixed_object": "no" }, "status": { "A4.1": "at_risk", "A4.3": "unclear" } },
+    { "id": "c08", "name": "locked, fixed object unknown", "fields": { "incident_type": "vandalism", "separate_lock": "yes" }, "status": { "A4.1": "unclear", "A4.2": "not_applicable" } },
+    { "id": "c09", "name": "reported in time but list not provided", "fields": { "incident_type": "theft", "incident_date": "2026-12-27", "police_reported": "yes", "police_report_date": "2026-12-28", "items_list": "no" }, "status": { "A4.2": "open" } },
+    { "id": "c10", "name": "burglary, unlocked bike is for a person to judge", "fields": { "incident_type": "burglary", "incident_date": "2026-12-27", "separate_lock": "no", "police_reported": "no" }, "status": { "A4.1": "unclear", "A4.2": "open" } },
+    { "id": "c11", "name": "nothing known", "fields": {}, "status": { "A4.1": "unclear", "A4.2": "unclear", "A4.3": "unclear", "A4.4": "unclear" } },
+    { "id": "c12", "name": "police report dated before the theft", "fields": { "incident_type": "theft", "incident_date": "2026-12-27", "police_reported": "yes", "police_report_date": "2026-12-26", "items_list": "yes" }, "status": { "A4.2": "unclear" } },
+    { "id": "c13", "name": "deadline crosses the year end", "fields": { "incident_type": "theft", "incident_date": "2026-12-28", "police_reported": "no" }, "status": { "A4.2": "open", "A4.3": "open" }, "deadline": { "A4.2": "2026-12-31", "A4.3": "2027-01-04" } },
+    { "id": "c14", "name": "police report dated in the future", "fields": { "incident_type": "theft", "incident_date": "2026-12-27", "police_reported": "yes", "police_report_date": "2026-12-29", "items_list": "yes" }, "status": { "A4.2": "unclear" } },
+    { "id": "c15", "name": "incident dated in the future", "fields": { "incident_type": "theft", "incident_date": "2026-12-30", "police_reported": "no" }, "status": { "A4.2": "unclear", "A4.3": "unclear" }, "deadline": { "A4.2": null, "A4.3": null } },
+    { "id": "c16", "name": "impossible date", "fields": { "incident_type": "theft", "incident_date": "2026-02-30" }, "status": { "A4.3": "unclear" } }
+  ]
+}

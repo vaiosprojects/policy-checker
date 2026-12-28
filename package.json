@@ -6,6 +6,7 @@
     "compile": "tsc --noEmit false --outDir dist",
     "dev": "npm run -s compile && node dist/src/server.js",
     "eval": "npm run -s compile && node dist/tests/eval.js",
+    "eval:claims": "npm run -s compile && node dist/tests/claims-eval.js",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit"
   },
