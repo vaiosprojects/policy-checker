@@ -2,14 +2,26 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { answer } from "./answer";
+import { handleClaim } from "./claim";
 
 const PORT = Number(process.env.PORT ?? 3000);
-const page = () => readFileSync(join(process.cwd(), "public", "index.html"));
+const page = (name: string) => readFileSync(join(process.cwd(), "public", name));
 
 createServer(async (req, res) => {
   try {
     if (req.method === "GET" && (req.url === "/" || req.url === "/index.html")) {
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(page());
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(page("index.html"));
+      return;
+    }
+    if (req.method === "GET" && req.url === "/claim.html") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(page("claim.html"));
+      return;
+    }
+    if (req.method === "POST" && req.url === "/api/claim") {
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      const result = handleClaim(body);
+      res.writeHead(result.status, { "content-type": "application/json" }).end(JSON.stringify(result.body));
       return;
     }
     if (req.method === "POST" && req.url === "/api/ask") {

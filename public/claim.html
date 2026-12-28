@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check my claim</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #1d2433; }
+  h1 { font-size: 22px; margin-bottom: 4px; } h2 { font-size: 18px; margin: 28px 0 8px; }
+  .notice, .warn { border: 1px solid #c9d6ff; background: #eef3ff; padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+  .warn { background: #fef3c7; border-color: #f5d565; font-size: 16px; }
+  textarea, select, input { width: 100%; padding: 10px; font: inherit; border: 1px solid #c4c9d4; border-radius: 6px; background: #fff; color: inherit; }
+  textarea { min-height: 130px; margin: 6px 0; }
+  button { padding: 10px 16px; font-size: 16px; border: 0; border-radius: 6px; background: #1d4ed8; color: #fff; cursor: pointer; margin: 0 8px 8px 0; }
+  button:disabled { opacity: .5; cursor: default; }
+  .field { margin: 12px 0; } .field label { display: block; font-weight: 600; font-size: 14px; }
+  .unknown select, .unknown input { border-color: #d97706; background: #fffbeb; }
+  .hint { font-size: 13px; color: #6b7280; overflow-wrap: anywhere; } .unknown .hint { color: #92400e; }
+  .duty { border: 1px solid #e2e5eb; border-radius: 8px; padding: 12px; margin: 12px 0; } .duty b { display: block; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; margin: 6px 0; }
+  .met { background: #dcfce7; } .at_risk { background: #fee2e2; } .open { background: #fef3c7; }
+  .not_applicable { background: #e0e7ff; } .unclear { background: #e5e7eb; }
+  blockquote { margin: 8px 0 0; padding-left: 10px; border-left: 3px solid #c4c9d4; color: #4b5563; font-size: 14px; }
+  .help { background: #f8fafc; border: 1px solid #e2e5eb; border-radius: 8px; padding: 12px; margin: 16px 0; }
+  .help h2 { font-size: 16px; margin: 0 0 4px; } .help p { margin: 4px 0; } .help summary { cursor: pointer; font-weight: 600; margin-top: 8px; }
+  .help ul { padding-left: 20px; margin: 8px 0; }
+  #examples button { display: block; width: 100%; text-align: left; font-size: 14px; background: #fff; color: #1d4ed8; border: 1px solid #c9d6ff; margin: 8px 0 0; }
+  .error { color: #b91c1c; }
+</style>
+</head>
+<body>
+  <p><a href="/">← Ask a question about the policy</a></p>
+  <h1>Bike insurance: check my claim</h1>
+  <p class="notice">You are using an automated AI assistant. It checks your duties after a damage and quotes the clause for each. If it isn't sure, a person will check. Your text is not stored.</p>
+  <section class="help" aria-labelledby="help-title">
+    <h2 id="help-title">Try an example</h2>
+    <p class="hint">These are made-up claims. Pick one to fill in the box below, then press "Check my claim".</p>
+    <div id="examples"></div>
+    <details><summary>Help: what should I write?</summary>
+      <p>Use short, simple sentences. If you know it, include:</p>
+      <ul>
+        <li>What happened: theft, break-in, robbery, accident, vandalism or electrical damage</li>
+        <li>The date, e.g. "yesterday", "24.12.2026" or "3 days ago"</li>
+        <li>How the bike was locked, and what it was locked to</li>
+        <li>Whether and when you reported it to the police, and whether you gave them a list of the stolen items</li>
+        <li>Whether you still have the purchase receipt</li>
+      </ul>
+      <p>Then check the details we found, correct them, and press "Check again". Copy or download the summary and send it to your insurer yourself.</p>
+      <p>Leave out names, addresses and other personal details. They aren't needed for this check.</p>
+    </details>
+  </section>
+  <form id="f">
+    <label for="text"><b>What happened?</b> Write in English or German.</label>
+    <textarea id="text" required maxlength="5000" placeholder="e.g. My bike was stolen yesterday. It was locked to a bike rack.&#10;z. B. Mein Rad wurde gestern gestohlen. Es war am Zaun angeschlossen."></textarea>
+    <button>Check my claim</button>
+  </form>
+  <p id="error" class="error" role="alert"></p>
+
+  <div id="result" hidden>
+    <h2>What we understood</h2>
+    <p id="unsure" class="warn" hidden>We're not sure what happened, so a person will check. You can also choose it below.</p>
+    <p class="hint">Please check every detail and correct it if needed.</p>
+    <form id="fields"></form>
+    <div id="checked">
+      <h2>Your duties</h2>
+      <p id="send" class="warn"></p>
+      <p>This checks your duties only, not whether the damage is covered.</p>
+      <div id="duties"></div>
+      <h2>Summary for your insurer</h2>
+      <button id="copy" type="button">Copy summary</button><button id="download" type="button">Download summary</button>
+      <span id="copied" class="hint" role="status"></span>
+      <details><summary>Exclusions that may matter</summary>
+        <p class="hint">We have not checked these against your description. A person will.</p>
+        <div id="exclusions"></div></details>
+    </div>
+    <p id="stale" class="warn" hidden>You changed a detail. Press "Check again" to update your duties and the summary.</p>
+  </div>
+<script>
+const $ = (id) => document.getElementById(id);
+const YES_NO = { yes: "Yes", no: "No" };
+const FIELDS = {
+  incident_type: ["What happened", { theft: "Theft", burglary: "Burglary (locked room, e.g. cellar)", robbery: "Robbery", accident: "Accident or fall", vandalism: "Vandalism", electronics: "Battery, motor or electronics" }],
+  incident_date: ["Date of the damage"],
+  separate_lock: ["Locked with a separate lock (not only a frame lock)", YES_NO],
+  fixed_object: ["Attached to a fixed object, e.g. a rack or post", YES_NO],
+  police_reported: ["Reported to the police", YES_NO],
+  police_report_date: ["Date of the police report"],
+  items_list: ["List of stolen items given to the police", YES_NO],
+  receipt: ["Purchase receipt available", YES_NO],
+};
+const STATUS = { met: "Looks met", open: "Still to do", at_risk: "At risk", unclear: "Not sure – a person will check", not_applicable: "Usually does not apply" };
+const EXAMPLES = [
+  ["Theft, bike locked", "My bike was stolen yesterday. It was locked to a bike rack. I reported it to the police today and gave them a list of the stolen items. I still have the receipt."],
+  ["Theft, bike not locked", "I left my bike unlocked outside a shop and it was stolen yesterday. I haven't told the police yet."],
+  ["Accident, receipt lost", "I crashed 3 days ago and the frame broke. I lost the receipt."],
+  ["Einbruch im Keller (Deutsch)", "In meinen Keller wurde vorgestern eingebrochen und mein Fahrrad gestohlen. Die Polizei habe ich noch nicht informiert. Den Kaufbeleg habe ich noch."],
+];
+let evidence = {}, summary = "";
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+function today() { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-"); }
+
+async function check(payload) {
+  $("error").textContent = "";
+  const buttons = document.querySelectorAll("button"); buttons.forEach((b) => (b.disabled = true));
+  try {
+    const r = await fetch("/api/claim", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, today: today() }) });
+    const a = await r.json();
+    if (a.error) { $("error").textContent = "Error: " + a.error; return; }
+    show(a);
+  } catch { $("error").textContent = "Something went wrong. Please try again."; }
+  finally { buttons.forEach((b) => (b.disabled = false)); }
+}
+
+function show(a) {
+  summary = a.summary; evidence = {};
+  const form = $("fields"); form.replaceChildren();
+  for (const [name, [label, options]] of Object.entries(FIELDS)) {
+    const { value, evidence: words } = a.fields[name]; evidence[name] = words;
+    const box = el("div", "field" + (value ? "" : " unknown"));
+    const l = el("label", "", label); l.htmlFor = name;
+    const input = document.createElement(options ? "select" : "input"); input.id = name; input.name = name;
+    if (options) for (const [v, t] of Object.entries({ "": "Not known", ...options })) input.add(new Option(t, v));
+    else { input.type = "date"; input.max = today(); }
+    input.value = value ?? "";
+    const hint = el("div", "hint", words ? "From your text: “" + words + "”" : value ? "Entered by you" : "Not found. Please fill in if you know it.");
+    input.addEventListener("input", () => {
+      evidence[name] = null; hint.textContent = input.value ? "Entered by you" : "Not known";
+      box.classList.toggle("unknown", !input.value);
+      $("checked").hidden = true; $("stale").hidden = false;
+    });
+    box.append(l, input, hint); form.append(box);
+  }
+  form.append(el("button", "", "Check again"));
+
+  $("unsure").hidden = !!a.fields.incident_type.value;
+  const report = a.duties.find((d) => d.clause_id === "A4.3");
+  $("send").textContent = "This does not report your damage to the insurer. Send the summary yourself " +
+    (report?.status === "open" ? "right away, by " + report.deadline + " at the latest." : "right away.");
+  $("duties").replaceChildren(...a.duties.map((d) => {
+    const box = el("div", "duty");
+    box.append(el("b", "", d.title), el("span", "tag " + d.status, STATUS[d.status]), el("div", "", d.answer));
+    if (d.clause_quote) box.append(el("blockquote", "", d.clause_id + ": " + d.clause_quote));
+    return box;
+  }));
+  $("exclusions").replaceChildren(...a.exclusions.map((e) => el("blockquote", "", e.clause_id + " " + e.title + ": " + e.clause_quote)));
+  $("copied").textContent = ""; $("checked").hidden = false; $("stale").hidden = true; $("result").hidden = false;
+}
+
+$("examples").append(...EXAMPLES.map(([title, text]) => {
+  const b = el("button", "", title); b.type = "button";
+  b.addEventListener("click", () => { $("text").value = text; $("result").hidden = true; $("error").textContent = ""; $("text").focus(); });
+  return b;
+}));
+$("f").addEventListener("submit", (e) => { e.preventDefault(); check({ text: $("text").value }); });
+$("fields").addEventListener("submit", (e) => {
+  e.preventDefault();
+  check({ fields: Object.fromEntries(Object.keys(FIELDS).map((n) => [n, { value: $(n).value || null, evidence: evidence[n] }])) });
+});
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(summary); $("copied").textContent = "Copied"; }
+  catch { $("copied").textContent = "Copying isn't possible here. Please download it instead."; }
+});
+$("download").addEventListener("click", () => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([summary], { type: "text/plain;charset=utf-8" }));
+  a.download = "claim-summary-" + today() + ".txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+</script>
+</body>
+</html>
