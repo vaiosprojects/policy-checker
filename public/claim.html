@@ -21,6 +21,10 @@
   .met { background: #dcfce7; } .at_risk { background: #fee2e2; } .open { background: #fef3c7; }
   .not_applicable { background: #e0e7ff; } .unclear { background: #e5e7eb; }
   blockquote { margin: 8px 0 0; padding-left: 10px; border-left: 3px solid #c4c9d4; color: #4b5563; font-size: 14px; }
+  .help { background: #f8fafc; border: 1px solid #e2e5eb; border-radius: 8px; padding: 12px; margin: 16px 0; }
+  .help h2 { font-size: 16px; margin: 0 0 4px; } .help p { margin: 4px 0; } .help summary { cursor: pointer; font-weight: 600; margin-top: 8px; }
+  .help ul { padding-left: 20px; margin: 8px 0; }
+  #examples button { display: block; width: 100%; text-align: left; font-size: 14px; background: #fff; color: #1d4ed8; border: 1px solid #c9d6ff; margin: 8px 0 0; }
   .error { color: #b91c1c; }
 </style>
 </head>
@@ -28,6 +32,23 @@
   <p><a href="/">← Ask a question about the policy</a></p>
   <h1>Bike insurance: check my claim</h1>
   <p class="notice">You are using an automated AI assistant. It checks your duties after a damage and quotes the clause for each. If it isn't sure, a person will check. Your text is not stored.</p>
+  <section class="help" aria-labelledby="help-title">
+    <h2 id="help-title">Try an example</h2>
+    <p class="hint">These are made-up claims. Pick one to fill in the box below, then press "Check my claim".</p>
+    <div id="examples"></div>
+    <details><summary>Help: what should I write?</summary>
+      <p>Use short, simple sentences. If you know it, include:</p>
+      <ul>
+        <li>What happened: theft, break-in, robbery, accident, vandalism or electrical damage</li>
+        <li>The date, e.g. "yesterday", "24.12.2026" or "3 days ago"</li>
+        <li>How the bike was locked, and what it was locked to</li>
+        <li>Whether and when you reported it to the police, and whether you gave them a list of the stolen items</li>
+        <li>Whether you still have the purchase receipt</li>
+      </ul>
+      <p>Then check the details we found, correct them, and press "Check again". Copy or download the summary and send it to your insurer yourself.</p>
+      <p>Leave out names, addresses and other personal details. They aren't needed for this check.</p>
+    </details>
+  </section>
   <form id="f">
     <label for="text"><b>What happened?</b> Write in English or German.</label>
     <textarea id="text" required maxlength="5000" placeholder="e.g. My bike was stolen yesterday. It was locked to a bike rack.&#10;z. B. Mein Rad wurde gestern gestohlen. Es war am Zaun angeschlossen."></textarea>
@@ -68,6 +89,12 @@ const FIELDS = {
   receipt: ["Purchase receipt available", YES_NO],
 };
 const STATUS = { met: "Looks met", open: "Still to do", at_risk: "At risk", unclear: "Not sure – a person will check", not_applicable: "Usually does not apply" };
+const EXAMPLES = [
+  ["Theft, bike locked", "My bike was stolen yesterday. It was locked to a bike rack. I reported it to the police today and gave them a list of the stolen items. I still have the receipt."],
+  ["Theft, bike not locked", "I left my bike unlocked outside a shop and it was stolen yesterday. I haven't told the police yet."],
+  ["Accident, receipt lost", "I crashed 3 days ago and the frame broke. I lost the receipt."],
+  ["Einbruch im Keller (Deutsch)", "In meinen Keller wurde vorgestern eingebrochen und mein Fahrrad gestohlen. Die Polizei habe ich noch nicht informiert. Den Kaufbeleg habe ich noch."],
+];
 let evidence = {}, summary = "";
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -120,6 +147,11 @@ function show(a) {
   $("copied").textContent = ""; $("checked").hidden = false; $("stale").hidden = true; $("result").hidden = false;
 }
 
+$("examples").append(...EXAMPLES.map(([title, text]) => {
+  const b = el("button", "", title); b.type = "button";
+  b.addEventListener("click", () => { $("text").value = text; $("result").hidden = true; $("error").textContent = ""; $("text").focus(); });
+  return b;
+}));
 $("f").addEventListener("submit", (e) => { e.preventDefault(); check({ text: $("text").value }); });
 $("fields").addEventListener("submit", (e) => {
   e.preventDefault();
