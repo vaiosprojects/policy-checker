@@ -1,5 +1,8 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "public",
-  "functions": { "api/ask.ts": { "includeFiles": "policy/**" } }
+  "functions": {
+    "api/ask.ts": { "includeFiles": "policy/**" },
+    "api/claim.ts": { "includeFiles": "policy/**" }
+  }
 }
