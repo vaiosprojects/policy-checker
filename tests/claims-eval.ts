@@ -2,13 +2,15 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkDuties } from "../src/claim-check";
+import { extractFields } from "../src/claim-extract";
 import { loadPolicyText, parseClauses } from "../src/policy";
 import { ClaimFields } from "../src/types";
 
 type Values = Record<string, string | null>;
 interface CheckCase { id: string; name: string; fields: Values; status: Values; deadline?: Values; }
+interface TextCase { id: string; lang: string; text: string; fields: Values; }
 const data = JSON.parse(readFileSync(join(process.cwd(), "tests", "claims.json"), "utf8")) as {
-  today: string; check_cases: CheckCase[];
+  today: string; check_cases: CheckCase[]; text_cases: TextCase[];
 };
 
 const FIELD_NAMES = ["incident_type", "incident_date", "separate_lock", "fixed_object", "police_reported", "police_report_date", "items_list", "receipt"];
@@ -49,6 +51,16 @@ for (const id of ["A4.2", "A4.9"]) {
   const d = changedDuties.find((x) => x.clause_id === id);
   expect("changed policy", `${id} verdict after policy change`, d?.verdict, "unsure");
   expect("changed policy", `${id} deadline after policy change`, d?.deadline, null);
+}
+
+// Every field is scored, so a value that should have stayed unknown counts as a miss.
+for (const c of data.text_cases) {
+  const fields = extractFields(c.text, data.today);
+  for (const n of FIELD_NAMES) {
+    const got = fields[n as keyof ClaimFields];
+    expect(`fields (${c.lang})`, `${c.id} ${n} "${c.text}"`, got.value, c.fields[n] ?? null);
+    if (got.value) expect("evidence", `${c.id} ${n} evidence is in the text`, !!got.evidence && c.text.includes(got.evidence), true);
+  }
 }
 
 const pass = Object.values(score).reduce((n, s) => n + s.pass, 0);
